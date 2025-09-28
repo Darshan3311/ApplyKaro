@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  mysql-db:
+    image: mysql:8.0
+    container_name: applykaro-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: system
+      MYSQL_DATABASE: apply_karo
+      MYSQL_USER: root
+      MYSQL_PASSWORD: system
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - applykaro-network
+    restart: unless-stopped
+
+  # Spring Boot Application
+  applykaro-backend:
+    build: .
+    container_name: applykaro-backend
+    ports:
+      - "7070:7070"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-db:3306/apply_karo
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=system
+    depends_on:
+      - mysql-db
+    networks:
+      - applykaro-network
+    restart: unless-stopped
+
+  # React Frontend
+  applykaro-frontend:
+    build: ./frontend
+    container_name: applykaro-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - applykaro-backend
+    networks:
+      - applykaro-network
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+
+networks:
+  applykaro-network:
+    driver: bridge

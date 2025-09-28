@@ -1,0 +1,15 @@
+package com.applykaro.zidio_internship.repositories;
+
+import com.applykaro.zidio_internship.entities.Application;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface ApplicationRepository extends JpaRepository<Application,Long> {
+    List<Application> findApplicationByStudentId(Long studentId);
+    List<Application> findApplicationByJobId(Long jobId);
+
+
+}
